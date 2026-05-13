@@ -1,0 +1,45 @@
+/*
+ * Estilos para los botones reubicados (Dine In + ⋮).
+ *
+ * .pos-preset-relocated = el contenedor div (fila flex)
+ * .pos-preset-btn       = el botón Dine In
+ * .pos-more-btn         = el botón ⋮ (más opciones)
+ *
+ * Usamos clases propias (no las de Odoo) para no afectar
+ * otros elementos del POS.
+ */
+
+/* Contenedor de la fila de botones reubicados */
+.pos-preset-relocated {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* El botón Preset (Dine In) en su nueva posición horizontal */
+.pos-preset-btn {
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 0.75rem 1rem;
+    letter-spacing: 0.02em;
+    border-radius: 0.5rem;
+    transition: filter 0.2s ease, transform 0.15s ease;
+}
+
+/* El botón ⋮ (más opciones) al costado del Dine In */
+.pos-more-btn {
+    border-radius: 0.5rem;
+    transition: filter 0.2s ease, transform 0.15s ease;
+}
+
+/* Efecto hover para ambos botones */
+.pos-preset-btn:hover,
+.pos-more-btn:hover {
+    filter: brightness(0.92);
+    transform: scale(0.99);
+}
+
+/* Efecto al presionar ambos botones */
+.pos-preset-btn:active,
+.pos-more-btn:active {
+    transform: scale(0.97);
+}

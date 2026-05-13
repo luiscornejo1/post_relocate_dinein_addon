@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!--
+        PASO 1: Ocultar los botones SOLO en modo restaurante.
+
+        En vez de eliminarlos con position="replace" (que afecta a TODOS
+        los POS), usamos position="attributes" para MODIFICAR su t-if.
+
+        Agregamos "and !pos.config.module_pos_restaurant" a cada t-if,
+        lo que significa: "muéstrate SOLO cuando NO sea restaurante".
+
+        Así:
+        - En modo restaurante → los botones originales se ocultan
+        - En modo POS normal  → los botones originales se muestran como siempre
+    -->
+    <t t-name="pos_preset_relocate_dinein.ControlButtons"
+       t-inherit="point_of_sale.ControlButtons"
+       t-inherit-mode="extension">
+
+        <!--
+            Botón Preset original: agregamos "and !pos.config.module_pos_restaurant"
+            Original: t-if="pos.config.use_presets and !props.showRemainingButtons"
+            Nuevo:    t-if="pos.config.use_presets and !props.showRemainingButtons AND !pos.config.module_pos_restaurant"
+            → Solo se muestra en POS normal (no restaurante)
+        -->
+        <xpath expr="//button[contains(@t-if, 'use_presets')]" position="attributes">
+            <attribute name="t-if">pos.config.use_presets and !props.showRemainingButtons and !pos.config.module_pos_restaurant</attribute>
+        </xpath>
+
+        <!--
+            Botón ⋮ (more-btn): agregamos la misma condición
+            Original: t-if="!props.showRemainingButtons and !ui.isSmall and props.onClickMore"
+            Nuevo:    + "and !pos.config.module_pos_restaurant"
+            → Solo se muestra en POS normal (no restaurante)
+        -->
+        <xpath expr="//button[hasclass('more-btn')]" position="attributes">
+            <attribute name="t-if">!props.showRemainingButtons and !ui.isSmall and props.onClickMore and !pos.config.module_pos_restaurant</attribute>
+        </xpath>
+
+        <!--
+            Botón guardar (⬆): quitamos 'ms-auto' SOLO en modo restaurante.
+            Usamos una expresión ternaria dentro de t-attf-class:
+            - Si es restaurante → sin ms-auto (los botones quedan parejos)
+            - Si NO es restaurante → con ms-auto (comportamiento original)
+        -->
+        <xpath expr="//button[contains(@t-attf-class, 'ms-auto')]" position="attributes">
+            <attribute name="t-attf-class">{{ buttonClass }}{{ pos.config.module_pos_restaurant ? '' : ' ms-auto' }}</attribute>
+        </xpath>
+
+    </t>
+
+    <!--
+        PASO 2: Agregar los botones reubicados SOLO en modo restaurante.
+
+        La condición t-if="pos.config.module_pos_restaurant" asegura que
+        esta fila de botones SOLO aparece cuando el POS está configurado
+        como restaurante.
+
+        En POS normal, esta fila no se renderiza y los botones originales
+        (que no ocultamos en ese caso) siguen funcionando normalmente.
+    -->
+    <t t-name="pos_preset_relocate_dinein.ProductScreen"
+       t-inherit="point_of_sale.ProductScreen"
+       t-inherit-mode="extension">
+
+        <xpath expr="//div[hasclass('subpads')]" position="before">
+            <!-- Solo se muestra en modo restaurante Y en desktop (no mobile) -->
+            <div t-if="pos.config.module_pos_restaurant and !ui.isSmall"
+                 class="pos-preset-relocated d-flex gap-2 w-100 pt-2">
+
+                <!-- Botón Preset (Dine In): ocupa todo el espacio disponible -->
+                <button t-if="pos.config.use_presets"
+                    class="btn btn-lg flex-grow-1 border-0 pos-preset-btn"
+                    t-attf-class="{{currentOrder?.preset_id?.color and 'o_colorlist_item_color_' + currentOrder.preset_id.color or 'btn-secondary'}}"
+                    t-on-click="() =&gt; this.pos.selectPreset()">
+                    <span t-if="currentOrder?.preset_id?.name"
+                          t-esc="currentOrder.preset_id.name" />
+                    <span t-else="">Preset</span>
+                </button>
+
+                <!-- Botón ⋮ (más opciones): tamaño fijo al costado -->
+                <button class="btn btn-secondary btn-lg flex-shrink-0 pos-more-btn"
+                    t-on-click="displayAllControlPopup">
+                    <i class="oi oi-fw oi-ellipsis-v" aria-hidden="true" />
+                </button>
+
+            </div>
+        </xpath>
+
+    </t>
+
+</templates>
